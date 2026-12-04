@@ -47,6 +47,40 @@ export function whatsappOrderHref(phone: string | null, message: string) {
   return `https://wa.me/${phone || ''}?text=${encodeURIComponent(message)}`
 }
 
+/** Country codes of the markets we sell in, longest first so 598 wins over 59. */
+const COUNTRY_CODES = [
+  '598',
+  '595',
+  '593',
+  '591',
+  '58',
+  '57',
+  '56',
+  '55',
+  '54',
+  '52',
+  '51',
+  '34',
+  '1',
+]
+
+/** A phone from `whatsappPhone` the way people read one: `59899000000` →
+ *  `+598 99 000 000`. Grouping is a reading aid, not a dialing plan: after the
+ *  country code the rest goes in threes from the right. A number without a
+ *  known country code keeps its digits as they came. */
+export function displayPhone(digits: string): string {
+  const group = (s: string) => {
+    const head = s.length % 3 || 3
+    const parts = [s.slice(0, head)]
+    for (let i = head; i < s.length; i += 3) parts.push(s.slice(i, i + 3))
+    return parts.join(' ')
+  }
+  const code = COUNTRY_CODES.find(
+    (c) => digits.startsWith(c) && digits.length - c.length >= 6
+  )
+  return code ? `+${code} ${group(digits.slice(code.length))}` : group(digits)
+}
+
 /** The customer's details as they read in the order message. It goes to the
  *  shop, so it is written in the language the shop chose. */
 export function orderContactLines(

@@ -572,9 +572,10 @@ export function ListCustomizeScreen() {
                       tenant &&
                       !whatsappPhone(tenant) && (
                         <span className="mt-1 block text-[11px] font-medium text-amber-600">
-                          Cargá tu «Link de WhatsApp» en Configuración → Idioma
-                          y región para que el pedido te llegue directo. Sin el
-                          número, tu cliente tiene que buscarte entre sus chats.
+                          Cargá tu WhatsApp en Configuración → Marca y
+                          apariencia para que el pedido te llegue directo. Sin
+                          el número, tu cliente tiene que buscarte entre sus
+                          chats.
                         </span>
                       )}
                   </Field>}
