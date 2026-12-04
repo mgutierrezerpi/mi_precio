@@ -33,10 +33,11 @@ export const DICT_BASE_02: Record<string, TranslationEntry> = {
     en: 'Order via WhatsApp',
     pt: 'Peça por WhatsApp',
   },
+  // Only facts on the shop's page: how fast they answer is theirs to promise.
   'store.waSub': {
-    es: 'Te respondemos en menos de 1 hora.',
-    en: 'We reply in under an hour.',
-    pt: 'Respondemos em menos de 1 hora.',
+    es: 'Mandanos tu consulta o tu pedido.',
+    en: 'Send us your question or your order.',
+    pt: 'Mande sua dúvida ou seu pedido.',
   },
   'store.waBtn': {
     es: 'Enviar mensaje',
