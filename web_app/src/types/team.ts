@@ -45,5 +45,7 @@ export interface AuthToken {
   token: string
   user: User
   tenant: Tenant
+  /** True only on the sign-in that created the business (a signup). */
+  new_tenant?: boolean
 }
 

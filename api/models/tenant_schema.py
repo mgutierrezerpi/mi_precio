@@ -57,5 +57,9 @@ def ensure_tenant_columns() -> None:
             ("legal_name", "legal_name VARCHAR(255)"),
             ("tax_id", "tax_id VARCHAR(32)"),
             ("address", "address TEXT"),
+            ("signup_utm_source", "signup_utm_source VARCHAR(100)"),
+            ("signup_utm_medium", "signup_utm_medium VARCHAR(100)"),
+            ("signup_utm_campaign", "signup_utm_campaign VARCHAR(100)"),
+            ("signup_utm_content", "signup_utm_content VARCHAR(100)"),
         ],
     )

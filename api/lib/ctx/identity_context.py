@@ -148,7 +148,11 @@ def _rehome_users_of(tenant_id: str) -> None:
             user.save()
 
 
-def get_or_create_user(email: str, language: str = "es") -> UserResult:
+def get_or_create_user(
+    email: str,
+    language: str = "es",
+    attribution: dict[str, str | None] | None = None,
+) -> UserResult:
     email = email.lower()
     user = User.get_or_none(User.email == email)
     if user:
@@ -195,6 +199,7 @@ def get_or_create_user(email: str, language: str = "es") -> UserResult:
         subdomain=subdomain,
         language="en" if language == "en" else "es",
         **_trial_fields(),
+        **(attribution or {}),
     )
     # First user of a brand-new tenant owns it.
     user = User.create(

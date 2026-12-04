@@ -8,6 +8,8 @@ import {
 import { AuthModal } from '../../components/AuthModal'
 import type { AuthIntent } from '../../components/AuthCardChrome'
 import { PLANS } from '../../lib/plans'
+import { trackEvent } from '../../lib/analytics'
+import { campaignEventProperties } from '../../lib/campaign'
 import { useTheme } from '../../hooks/useTheme'
 import { localeForHostname } from '../../lib/domainLocale'
 
@@ -229,7 +231,10 @@ export function HomeScreen() {
     setAuthOpen(true)
   }
   const openLogin: OpenAuth = () => showAuth('login')
-  const openSignup: OpenAuth = () => showAuth('signup')
+  const openSignup: OpenAuth = () => {
+    trackEvent('Clicked Signup CTA', campaignEventProperties())
+    showAuth('signup')
+  }
 
   // Smooth anchor scrolling while the landing is shown (scoped, restored on leave).
   useEffect(() => {

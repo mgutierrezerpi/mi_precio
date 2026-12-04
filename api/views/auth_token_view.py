@@ -8,6 +8,8 @@ class AuthTokenView(BaseView):
     token: str
     user: UserView
     tenant: TenantView
+    # True only on the sign-in that created the business (a signup).
+    new_tenant: bool = False
 
     @classmethod
     def render(cls, result: AuthResult):
@@ -15,4 +17,5 @@ class AuthTokenView(BaseView):
             token=result.token,
             user=UserView.render(result.user, result.role),
             tenant=TenantView.render(result.tenant),
+            new_tenant=result.new_tenant,
         )

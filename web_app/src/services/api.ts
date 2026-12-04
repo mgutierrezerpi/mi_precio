@@ -1,3 +1,4 @@
+import type { Campaign } from '../lib/campaign'
 import type {
   Tenant,
   MarketplaceBusiness,
@@ -403,11 +404,12 @@ class ApiService {
 
   async verifyCode(
     email: string,
-    code: string
+    code: string,
+    attribution?: Campaign
   ): Promise<ApiResponse<AuthToken>> {
     return this.request('/auth/tokens', {
       method: 'POST',
-      body: JSON.stringify({ email, code }),
+      body: JSON.stringify({ email, code, attribution }),
     })
   }
 
