@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { getT } from './i18n'
 import {
+  displayPhone,
   orderContactLines,
   whatsappOrderHref,
   whatsappPhone,
@@ -114,6 +115,18 @@ describe('whatsappPhone', () => {
     expect(
       whatsappPhone({ whatsappUrl: 'https://wa.me/message/AB12C' })
     ).toBeNull()
+  })
+})
+
+describe('displayPhone', () => {
+  it('reads like a phone instead of a run of digits', () => {
+    expect(displayPhone('59899000000')).toBe('+598 99 000 000')
+    expect(displayPhone('59898402451')).toBe('+598 98 402 451')
+    expect(displayPhone('5491112345678')).toBe('+54 91 112 345 678')
+  })
+
+  it('keeps a number without a known country code as it came', () => {
+    expect(displayPhone('099123456')).toBe('099 123 456')
   })
 })
 

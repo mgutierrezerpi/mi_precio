@@ -40,6 +40,7 @@ import type { PrivateListShop } from '../../services/api'
 import { parseUtc } from '../../lib/datetime'
 import { categoryIcon } from '../../lib/categoryIcon'
 import {
+  displayPhone,
   orderContactLines,
   whatsappOrderHref,
   whatsappPhone,
@@ -451,9 +452,15 @@ export function MenuScreen() {
   const orderMessage = useMemo(() => {
     const lines = allItems
       .filter((it) => cart[it.id])
-      .map(
-        (it) => `• ${cart[it.id]}× ${it.name} — ${money(it.price, it.currency)}`
-      )
+      // The line's total, like the cart shows it: «2× Flat White — UYU 140»
+      // read as if both cost 140 next to a total of 280.
+      .map((it) => {
+        const qty = cart[it.id]
+        const line = money((parseFloat(it.price) || 0) * qty, it.currency)
+        const each =
+          qty > 1 ? ` (${money(it.price, it.currency)} ${t('store.each')})` : ''
+        return `• ${qty}× ${it.name} — ${line}${each}`
+      })
     if (lines.length === 0) return t('pub.whatsappQuestionMessage')
     const datos = orderContactLines(customer, t)
     const msg = [
@@ -1455,11 +1462,12 @@ export function Storefront(p: StoreProps) {
     hero?.title ||
     tenant.description ||
     t('store.heroTitle', { name: tenant.name })
+  const shopPhone = whatsappPhone(tenant)
   const heroStats =
     hero?.stats?.map((stat) => [stat.value, stat.label]) ??
     defaultHeroStats({
       productCount: allItems.length,
-      whatsapp: whatsappPhone(tenant),
+      whatsapp: shopPhone && displayPhone(shopPhone),
       updated,
       t,
     })
