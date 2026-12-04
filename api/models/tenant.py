@@ -79,6 +79,14 @@ class Tenant(BaseModel):
     website_url = TextField(null=True)
     instagram_url = TextField(null=True)
 
+    # Where the owner came from when the business was created: the first UTM
+    # tags the browser saw (e.g. an influencer's link). Set once, never edited,
+    # so campaigns can be judged by signups and payments, not only visits.
+    signup_utm_source = CharField(max_length=100, null=True)
+    signup_utm_medium = CharField(max_length=100, null=True)
+    signup_utm_campaign = CharField(max_length=100, null=True)
+    signup_utm_content = CharField(max_length=100, null=True)
+
     # Tax / legal data
     legal_name = CharField(max_length=255, null=True)
     tax_id = CharField(max_length=32, null=True)  # RUT / CUIT / etc.

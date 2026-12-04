@@ -1,4 +1,6 @@
 import { createAsyncThunk } from '@reduxjs/toolkit'
+import { trackEvent } from '../../lib/analytics'
+import { campaignEventProperties, storedCampaign } from '../../lib/campaign'
 import api from '../../services/api'
 import { saveAuthState } from './authPersistence'
 
@@ -17,12 +19,16 @@ export const verifyCode = createAsyncThunk(
     { email, code }: { email: string; code: string },
     { rejectWithValue }
   ) => {
-    const response = await api.verifyCode(email, code)
+    // Only used by the API if this sign-in creates a new business.
+    const response = await api.verifyCode(email, code, storedCampaign())
     if (response.error || !response.data) {
       return rejectWithValue(response.error || 'Error')
     }
     api.setToken(response.data.token)
     saveAuthState(response.data.user, response.data.tenant)
+    if (response.data.new_tenant) {
+      trackEvent('Completed Signup', campaignEventProperties())
+    }
     return { user: response.data.user, tenant: response.data.tenant }
   }
 )

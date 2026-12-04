@@ -43,7 +43,12 @@ def create_auth_token(data: VerifyCode, request: Request):
     failures = f"auth-token:email:{data.email}"
     if rate_limit.exceeded(failures, FAILED_TRIES_PER_EMAIL, WINDOW_SECONDS):
         raise HTTPException(status_code=429, detail=TOO_MANY_TRIES)
-    result = auth.authenticate(data.email, data.code, language_for_request(request))
+    result = auth.authenticate(
+        data.email,
+        data.code,
+        language_for_request(request),
+        data.attribution.tenant_fields() if data.attribution else None,
+    )
     if result:
         rate_limit.forget(failures)
         return AuthTokenView.render(result)

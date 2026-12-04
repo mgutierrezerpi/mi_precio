@@ -84,12 +84,17 @@ def verify_code(email: str, code: str) -> bool:
     return bool(auth_code)
 
 
-def authenticate(email: str, code: str, language: str = "es") -> AuthResult | None:
+def authenticate(
+    email: str,
+    code: str,
+    language: str = "es",
+    attribution: dict[str, str | None] | None = None,
+) -> AuthResult | None:
     """Verify code and return auth token with user info."""
     if not verify_code(email, code):
         return None
 
-    result = get_or_create_user(email, language)
+    result = get_or_create_user(email, language, attribution)
     user = result.user
     tenant = user.tenant
 
@@ -110,4 +115,7 @@ def authenticate(email: str, code: str, language: str = "es") -> AuthResult | No
         bool(getattr(user, "is_super_admin", False)),
     )
 
-    return AuthResult(token, user, tenant, role)
+    # Only a brand-new business counts as a signup; joining by invitation
+    # also creates a user but not a business.
+    new_tenant = result.created and role == "owner"
+    return AuthResult(token, user, tenant, role, new_tenant)
