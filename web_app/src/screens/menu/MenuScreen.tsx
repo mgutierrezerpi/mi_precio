@@ -2278,7 +2278,7 @@ function CartView(p: CartProps) {
                 return (
                   <div
                     key={it.id}
-                    className="flex flex-wrap items-center gap-4 border-t py-4 first:border-t-0"
+                    className="flex flex-wrap items-center gap-3 border-t py-4 first:border-t-0 sm:gap-4"
                     style={{ borderColor: T.divider }}
                   >
                     <div
@@ -2359,7 +2359,9 @@ function CartView(p: CartProps) {
                         <SIco name="plus" size={14} color={T.body} />
                       </button>
                     </div>
-                    <div className="flex w-[120px] flex-col items-end gap-0.5">
+                    {/* En el celular el precio toma sólo el ancho que sobra: con 120 px fijos la ✕
+                        de quitar no entraba y quedaba sola en otra línea. */}
+                    <div className="flex min-w-0 flex-1 flex-col items-end gap-0.5 sm:w-[120px] sm:flex-none">
                       <span
                         className="text-[18px] font-black"
                         style={{ color: T.ink }}
