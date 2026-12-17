@@ -1405,6 +1405,28 @@ export function MagazineViewer({
     return () => observer.disconnect()
   }, [currentPage])
 
+  // The page is always scaled to fit, so nothing in the stage scrolls. Letting
+  // the browser pan vertically only made a sideways swipe drag (and on iOS,
+  // rubber-band) the whole screen before the page turned. The embedded admin
+  // preview keeps pan-y so the settings page around it still scrolls.
+  const stageTouchAction = lensActive
+    ? 'none'
+    : embedded
+      ? 'pan-y'
+      : 'pinch-zoom'
+
+  // Same reason for the document: a full-screen viewer has nothing to scroll,
+  // so stop the overscroll bounce instead of letting the page wobble.
+  useEffect(() => {
+    if (embedded) return
+    const root = document.documentElement
+    const previous = root.style.overscrollBehavior
+    root.style.overscrollBehavior = 'none'
+    return () => {
+      root.style.overscrollBehavior = previous
+    }
+  }, [embedded])
+
   const updateLensPosition = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!lensActive) return
     const frame = event.currentTarget.getBoundingClientRect()
@@ -1450,8 +1472,11 @@ export function MagazineViewer({
                 />
               ))}
             </div>
+            {/* Fixed width: «01» and «02» differ in themed fonts without
+                tabular digits, and the counter nudged the page dots on every
+                page turn. */}
             <p
-              className="text-[10px] uppercase tracking-[1.5px] text-[#F3EDE2]/80"
+              className="min-w-[3.5rem] shrink-0 text-right text-[10px] uppercase tabular-nums tracking-[1.5px] text-[#F3EDE2]/80"
               style={{ fontFamily: MONO }}
             >
               {String(currentPage + 1).padStart(2, '0')} /{' '}
@@ -1464,7 +1489,7 @@ export function MagazineViewer({
       <div
         ref={stageRef}
         className="relative min-h-0 flex-1 px-2 py-1 sm:px-6 sm:py-2"
-        style={{ overflow: 'hidden' }}
+        style={{ overflow: 'hidden', touchAction: stageTouchAction }}
         onTouchStart={(event) => {
           if (!lensActive)
             touchStartX.current = event.changedTouches[0]?.clientX ?? null
@@ -1492,7 +1517,7 @@ export function MagazineViewer({
             style={{
               width: `${pageWidth * pageScale}px`,
               height: `${pageHeight * pageScale}px`,
-              touchAction: lensActive ? 'none' : 'pan-y',
+              touchAction: stageTouchAction,
             }}
             onPointerEnter={updateLensPosition}
             onPointerMove={updateLensPosition}
