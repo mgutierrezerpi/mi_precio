@@ -2060,9 +2060,9 @@ export function ServiceCards(p: DesignProps) {
                           {it.description}
                         </p>
                       )}
-                      <div className="mt-auto flex items-end justify-between gap-2 pt-1">
+                      <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-1">
                         <span
-                          className="text-[19px] font-black"
+                          className="text-[15px] font-black min-[380px]:text-[17px] sm:text-[19px]"
                           style={{ color: accent }}
                         >
                           {money(it.price)}
