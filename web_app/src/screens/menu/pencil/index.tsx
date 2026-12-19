@@ -768,7 +768,7 @@ function PencilGallery({
               style={{ borderColor: `${config.accent}44`, color: config.ink }}
             >
               <span className="block">{item.name}</span>
-              <div className="mt-2 flex items-center justify-between gap-2">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <span
                   className="text-[12px] tabular-nums"
                   style={{ fontFamily: fontFor(config, 'label') }}

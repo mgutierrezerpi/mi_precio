@@ -1914,9 +1914,10 @@ export function Storefront(p: StoreProps) {
                         {it.description}
                       </p>
                     )}
-                    <div className="mt-auto flex items-end justify-between gap-2 pt-1">
+                    {/* Two columns on a phone leave no room for price + button side by side. */}
+                    <div className="mt-auto flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
                       <span
-                        className="text-[17px] font-black"
+                        className="text-[15px] font-black min-[380px]:text-[17px]"
                         style={{ color: C.ink }}
                       >
                         {money(it.price)}
@@ -1924,7 +1925,7 @@ export function Storefront(p: StoreProps) {
                       {!isService &&
                         (qty > 0 ? (
                           <span
-                            className="flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] font-bold text-white"
+                            className="flex items-center justify-center gap-1 rounded-[10px] px-2.5 py-2 text-[12px] font-bold text-white sm:rounded-lg sm:px-2 sm:py-1"
                             style={grad}
                           >
                             <SIco name="check" size={12} color="#fff" /> {qty}
@@ -1933,7 +1934,7 @@ export function Storefront(p: StoreProps) {
                           <button
                             type="button"
                             onClick={() => addToCart(it.id)}
-                            className="flex items-center gap-1 rounded-[10px] px-2.5 py-1.5 text-[12px] font-bold text-white"
+                            className="flex items-center justify-center gap-1 rounded-[10px] px-2.5 py-2 text-[12px] font-bold text-white sm:py-1.5"
                             style={grad}
                           >
                             <SIco name="plus" size={12} color="#fff" />{' '}
