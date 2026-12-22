@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import api from '../../services/api'
@@ -91,7 +97,8 @@ describe.each(LANGUAGES)('public page of a shop in %s', (language) => {
     ).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: 'Agregar' })).toBeNull()
     // Screen readers and the browser's translate offer go by this attribute.
-    expect(document.documentElement.lang).toBe(language)
+    // An effect sets it, so wait for it: read once, it failed on CI (#82).
+    await waitFor(() => expect(document.documentElement.lang).toBe(language))
     // Items without a category fall under our own word for it.
     expect(screen.getAllByText(t('store.other')).length).toBeGreaterThan(0)
   })
