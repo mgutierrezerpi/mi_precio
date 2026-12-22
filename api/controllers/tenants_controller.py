@@ -9,7 +9,12 @@ from controllers.deps import (
     require_admin,
     require_owner,
 )
-from controllers.input_types import CreateTenant, UpdatePlan, UpdateTenant
+from controllers.input_types import (
+    CreateTenant,
+    NameBusiness,
+    UpdatePlan,
+    UpdateTenant,
+)
 from lib import encode_token
 from lib.ctx import activity, brand_assets, identity, plans
 from lib.ctx import billing_context as billing
@@ -118,6 +123,17 @@ def update_tenant_endpoint(
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    return TenantView.render(tenant)
+
+
+@router.put("/{tenant_id}/name", dependencies=plan_gated)
+def name_business_endpoint(
+    tenant_id: str, data: NameBusiness, current_user: dict = Depends(require_admin)
+):
+    """Right after signup: the real name, and a link that matches it."""
+    tenant = identity.name_business(tenant_id, data.name)
     if not tenant:
         raise HTTPException(status_code=404, detail="Tenant not found")
     return TenantView.render(tenant)

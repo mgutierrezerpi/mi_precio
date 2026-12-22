@@ -1,6 +1,41 @@
 import type { TranslationEntry } from './i18nDictionary'
 
 export const DICT_TOUR_BASICS: Record<string, TranslationEntry> = {
+  'nameBusiness.title': {
+    es: '¿Cómo se llama tu negocio?',
+    en: 'What is your business called?',
+    pt: 'Qual é o nome do seu negócio?',
+  },
+  'nameBusiness.body': {
+    es: 'Es el nombre que van a ver tus clientes en tu lista y en tu link. Lo podés cambiar después en Configuración.',
+    en: 'It is the name your customers will see on your list and in your link. You can change it later in Settings.',
+    pt: 'É o nome que seus clientes vão ver na sua lista e no seu link. Você pode mudá-lo depois em Configurações.',
+  },
+  'nameBusiness.label': {
+    es: 'Nombre del negocio',
+    en: 'Business name',
+    pt: 'Nome do negócio',
+  },
+  'nameBusiness.placeholder': {
+    es: 'Ej.: Café Aurora',
+    en: 'E.g. Café Aurora',
+    pt: 'Ex.: Café Aurora',
+  },
+  'nameBusiness.save': {
+    es: 'Continuar',
+    en: 'Continue',
+    pt: 'Continuar',
+  },
+  'nameBusiness.saving': {
+    es: 'Guardando…',
+    en: 'Saving…',
+    pt: 'Salvando…',
+  },
+  'nameBusiness.error': {
+    es: 'No se pudo guardar el nombre. Probá de nuevo.',
+    en: 'The name could not be saved. Please try again.',
+    pt: 'Não foi possível salvar o nome. Tente de novo.',
+  },
   'tour.welcome.title': {
     es: '¡Bienvenido a MiPrecio, {name}!',
     en: 'Welcome to MiPrecio, {name}!',

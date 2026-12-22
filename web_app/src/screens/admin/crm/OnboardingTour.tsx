@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useT } from '../../../lib/i18n'
 import {
   TOUR_STEPS,
+  clearBusinessNamePending,
+  isBusinessNamePending,
   isTourSeen,
   markTourSeen,
   type TourStep,
@@ -10,19 +12,38 @@ import api from '../../../services/api'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import { selectTenant, selectUser } from '../../../store/slices/authSlice'
 import { selectTourOpen, setTourOpen } from '../../../store/slices/uiSlice'
+import { BusinessNameDialog } from './BusinessNameDialog'
 import { TourCard } from './OnboardingTourCard'
 import { TOUR_HALO, useAnchorRect } from './onboardingTourPosition'
 
-/** Guided spotlight overlay mounted once by the admin shell. */
-export function OnboardingTour() {
+/** Below this width the sidebar is a drawer, hidden unless opened. */
+const DRAWER_BELOW = 1024
+
+/** Guided spotlight overlay mounted once by the admin shell.
+ *
+ *  `onNavNeeded` lets the shell open its drawer while a step points at a
+ *  sidebar link: on a narrow screen those links are off-canvas, and the tour
+ *  used to say «acá» with nothing lit. */
+export function OnboardingTour({
+  onNavNeeded,
+}: {
+  onNavNeeded?: (show: boolean) => void
+}) {
   const dispatch = useAppDispatch()
   const open = useAppSelector(selectTourOpen)
   const user = useAppSelector(selectUser)
   const tenant = useAppSelector(selectTenant)
   const t = useT()
   const [index, setIndex] = useState(0)
+  // A business fresh from signup is still named after the email: ask for the
+  // real name first, then the tour greets it by that name.
+  const [namedTenant, setNamedTenant] = useState<string | null>(null)
+  const naming =
+    !!tenant?.id &&
+    namedTenant !== tenant.id &&
+    isBusinessNamePending(tenant.id)
   useEffect(() => {
-    if (!user?.id || isTourSeen(user.id)) return
+    if (naming || !user?.id || isTourSeen(user.id)) return
     let active = true
     void api.getTenants().then((response) => {
       // This is onboarding for a person's first business, not a walkthrough
@@ -32,7 +53,7 @@ export function OnboardingTour() {
     return () => {
       active = false
     }
-  }, [dispatch, user?.id])
+  }, [dispatch, naming, user?.id])
   const close = useCallback(() => {
     markTourSeen(user?.id)
     dispatch(setTourOpen(false))
@@ -58,7 +79,23 @@ export function OnboardingTour() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [back, close, next, open])
+  const wantsNav = open && !!step?.anchor && window.innerWidth < DRAWER_BELOW
+  const navShown = useRef(false)
+  useEffect(() => {
+    if (wantsNav === navShown.current) return
+    navShown.current = wantsNav
+    onNavNeeded?.(wantsNav)
+  }, [onNavNeeded, wantsNav])
   const rect = useAnchorRect(open ? step?.anchor : undefined, index)
+  if (naming)
+    return (
+      <BusinessNameDialog
+        onDone={() => {
+          clearBusinessNamePending(tenant?.id)
+          setNamedTenant(tenant?.id ?? null)
+        }}
+      />
+    )
   if (!open || !step) return null
   return (
     <div className="dash fixed inset-0 z-[100] font-sans">

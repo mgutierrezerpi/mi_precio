@@ -65,6 +65,22 @@ export function hideChecklist(tenantId?: string | null) {
   if (tenantId) write(`${CHECKLIST_HIDDEN_PREFIX}${tenantId}`, '1')
 }
 
+/* A business created by signup is named after the email until its owner
+ * gives it a real name; the tour waits for that. */
+const NAME_PENDING_PREFIX = 'mp_name_pending_'
+
+export function isBusinessNamePending(tenantId?: string | null): boolean {
+  return !!tenantId && read(`${NAME_PENDING_PREFIX}${tenantId}`) === '1'
+}
+
+export function markBusinessNamePending(tenantId?: string | null) {
+  if (tenantId) write(`${NAME_PENDING_PREFIX}${tenantId}`, '1')
+}
+
+export function clearBusinessNamePending(tenantId?: string | null) {
+  if (tenantId) remove(`${NAME_PENDING_PREFIX}${tenantId}`)
+}
+
 export const FIRST_STEPS_EVENT = 'miprecio:first-steps'
 
 export function isQrShared(tenantId?: string | null): boolean {

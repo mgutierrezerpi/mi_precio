@@ -1,10 +1,13 @@
 """Identity context - interface for tenant and user operations."""
 
+import re
+import unicodedata
 from datetime import timedelta
 
 from lib.value_objects import UserResult
 from models import Invitation, Tenant, TenantMembership, User
 from models.base import utc_now
+from models.price_list import PriceList
 
 
 def _trial_fields() -> dict:
@@ -109,6 +112,45 @@ def update_tenant(tenant_id: str, **updates) -> Tenant | None:
     return tenant
 
 
+def _unique_subdomain(base: str, tenant_id: str | None = None) -> str:
+    """`base`, or `base-1`, `base-2`… until no other business uses it."""
+    subdomain = base[:63]
+    counter = 1
+    taken = Tenant.select().where(Tenant.subdomain == subdomain)
+    while (taken.where(Tenant.id != tenant_id) if tenant_id else taken).exists():
+        subdomain = f"{base}-{counter}"[:63]
+        counter += 1
+        taken = Tenant.select().where(Tenant.subdomain == subdomain)
+    return subdomain
+
+
+def _subdomain_from_name(name: str) -> str:
+    """«Café Aurora» → `cafe-aurora`; empty when nothing usable is left."""
+    ascii_name = (
+        unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii")
+    )
+    return re.sub(r"[^a-z0-9]+", "-", ascii_name.lower()).strip("-")
+
+
+def name_business(tenant_id: str, name: str) -> Tenant | None:
+    """The name the owner gives a business right after signing up.
+
+    Signup can only guess it from the email (`yegavi8885@…` → «Yegavi8885»),
+    and the public page greets visitors with it. The link (`/p/<subdomain>`)
+    follows the new name while nothing has been shared yet: once a list exists
+    its QR or link may be out there, so the address stays put."""
+    tenant = get_tenant(tenant_id)
+    if not tenant:
+        return None
+    tenant.name = name
+    if not PriceList.select().where(PriceList.tenant == tenant.id).exists():
+        base = _subdomain_from_name(name)
+        if len(base) >= 3 and base != tenant.subdomain:
+            tenant.subdomain = _unique_subdomain(base, tenant.id)
+    tenant.save()
+    return tenant
+
+
 def find_tenant_by_subdomain(subdomain: str) -> Tenant | None:
     return Tenant.get_or_none(Tenant.subdomain == subdomain.lower())
 
@@ -184,13 +226,7 @@ def get_or_create_user(
         return UserResult(user, True)
 
     name = email.split("@")[0].title()
-    subdomain = email.split("@")[0].lower().replace(".", "-")[:63]
-
-    base = subdomain
-    counter = 1
-    while Tenant.select().where(Tenant.subdomain == subdomain).exists():
-        subdomain = f"{base}-{counter}"[:63]
-        counter += 1
+    subdomain = _unique_subdomain(email.split("@")[0].lower().replace(".", "-"))
 
     # Brand-new signup starts a cardless Pro trial. Once it expires the plan
     # gate sends the owner to checkout without deleting any tenant data.

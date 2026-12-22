@@ -26,6 +26,7 @@ from controllers.input_types.import_from_images import (
 from controllers.input_types.import_from_url import ImportFromUrl as ImportFromUrl
 from controllers.input_types.invite_member import InviteMember as InviteMember
 from controllers.input_types.link_tree import UpdateLinkTree as UpdateLinkTree
+from controllers.input_types.name_business import NameBusiness as NameBusiness
 from controllers.input_types.public_viewer import (
     PublicViewerCapture as PublicViewerCapture,
 )

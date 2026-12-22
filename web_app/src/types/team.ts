@@ -45,7 +45,8 @@ export interface AuthToken {
   token: string
   user: User
   tenant: Tenant
-  /** True only on the sign-in that created the business (a signup). */
-  new_tenant?: boolean
+  /** True only on the sign-in that created the business (a signup). Sent as
+   *  `new_tenant`; like every key, it arrives camelCased (transformKeys). */
+  newTenant?: boolean
 }
 

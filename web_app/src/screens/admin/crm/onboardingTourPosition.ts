@@ -28,10 +28,13 @@ export function useAnchorRect(anchor: string | undefined, index: number) {
     const frame = requestAnimationFrame(measure)
     window.addEventListener('resize', measure)
     window.addEventListener('scroll', measure, true)
+    // The mobile drawer slides in under the tour: measure again once it lands.
+    document.addEventListener('transitionend', measure, true)
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', measure)
       window.removeEventListener('scroll', measure, true)
+      document.removeEventListener('transitionend', measure, true)
     }
   }, [anchor, index])
   return rect
