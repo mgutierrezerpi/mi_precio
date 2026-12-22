@@ -20,6 +20,9 @@ export {
   markQrShared,
   markTourSeen,
   resetTour,
+  clearBusinessNamePending,
+  isBusinessNamePending,
+  markBusinessNamePending,
 } from './onboardingTourStorage'
 export type { TourStep } from './onboardingTourStorage'
 

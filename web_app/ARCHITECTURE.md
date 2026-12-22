@@ -196,10 +196,23 @@ items. Two mechanics are easy to break:
   An inline `boxShadow` **replaces** Tailwind's `ring-*`, so the ring and the
   dimming have to live in that one declaration.
 
-An anchor that is missing or off-screen (the sidebar below `lg` is a drawer
-parked outside the viewport) measures to `null`, and the step degrades to a
-centered card with the whole page dimmed. Highlighting something the user
-cannot see is worse than not highlighting at all.
+Below `lg` the sidebar is a drawer parked outside the viewport, so the tour
+asks `CrmLayout` to open it (`onNavNeeded`) while a step points at the sidebar,
+and to close it on a step without an anchor or when the tour ends;
+`useAnchorRect` measures again on `transitionend`, once the drawer lands. An
+anchor that is still missing or off-screen measures to `null`, and the step
+degrades to a centered card with the whole page dimmed. Highlighting something
+the user cannot see is worse than not highlighting at all.
+
+**Business name first.** Signup only knows the email, so the API creates the
+business as «Yegavi8885» (`/p/yegavi8885`). When `verifyCode` sees `newTenant`
+it marks the tenant `mp_name_pending_<id>` in localStorage, and
+`OnboardingTour` shows `BusinessNameDialog` before the first step. Saving calls
+`PUT /tenants/{id}/name`, which also moves the link to match the name
+(`cafe-aurora`, `cafe-aurora-1` if taken) while the business has no lists yet;
+once a list exists its QR may be printed, so the link stays. Note that the API's
+`new_tenant` arrives camelCased like every key (`transformKeys`): reading the
+snake_case name once meant «Completed Signup» never reached Umami.
 
 `FirstSteps` is the checklist the tour leaves behind on the dashboard. Its five
 rows are **derived from real data on every render**, never stored:

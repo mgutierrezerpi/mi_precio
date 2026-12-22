@@ -568,6 +568,14 @@ class ApiService {
     })
   }
 
+  /** The name asked for right after signup; the public link follows it. */
+  async nameBusiness(id: string, name: string): Promise<ApiResponse<Tenant>> {
+    return this.request(`/tenants/${id}/name`, {
+      method: 'PUT',
+      body: JSON.stringify({ name }),
+    })
+  }
+
   async uploadTenantLogo(
     tenantId: string,
     file: Blob

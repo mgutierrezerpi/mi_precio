@@ -100,3 +100,42 @@ def test_get_or_create_user_handles_duplicate_subdomain(db):
     result = identity.get_or_create_user("john@example.com")
 
     assert result.user.tenant.subdomain == "john-1"
+
+
+def test_name_business_renames_and_moves_link(db):
+    tenant = identity.create_tenant("Yegavi8885", "yegavi8885")
+
+    named = identity.name_business(tenant.id, "Café Aurora")
+
+    assert named.name == "Café Aurora"
+    assert named.subdomain == "cafe-aurora"
+
+
+def test_name_business_skips_a_taken_link(db):
+    identity.create_tenant("Café Aurora", "cafe-aurora")
+    tenant = identity.create_tenant("Juan", "juan")
+
+    named = identity.name_business(tenant.id, "Café Aurora")
+
+    assert named.subdomain == "cafe-aurora-1"
+
+
+def test_name_business_keeps_link_once_a_list_exists(db):
+    from models import PriceList
+
+    tenant = identity.create_tenant("Juan", "juan")
+    PriceList.create(tenant=tenant, name="Lista")
+
+    named = identity.name_business(tenant.id, "Café Aurora")
+
+    assert named.name == "Café Aurora"
+    assert named.subdomain == "juan"
+
+
+def test_name_business_keeps_link_when_name_has_no_letters(db):
+    tenant = identity.create_tenant("Juan", "juan")
+
+    named = identity.name_business(tenant.id, "¡¡")
+
+    assert named.name == "¡¡"
+    assert named.subdomain == "juan"

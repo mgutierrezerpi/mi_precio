@@ -21,7 +21,9 @@ terminaron pagando.
 4. **Eventos en Umami**, con `utm_*` como datos del evento:
    - `Clicked Signup CTA`: tocó «Probar 14 días gratis».
    - `Completed Signup`: creó su negocio (no se cuenta un login, ni sumarse a un
-     equipo por invitación).
+     equipo por invitación). Hasta el 22/12/2026 nunca se mandó: el panel leía
+     `new_tenant` y la respuesta llega en camelCase (`newTenant`). Las altas
+     anteriores sólo se ven en `tenants.signup_utm_*`.
 5. **El negocio guarda de dónde vino**: `tenants.signup_utm_source`, `_medium`,
    `_campaign` y `_content`. Se escriben una sola vez, al crearlo.
 

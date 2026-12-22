@@ -1,6 +1,7 @@
 import { createAsyncThunk } from '@reduxjs/toolkit'
 import { trackEvent } from '../../lib/analytics'
 import { campaignEventProperties, storedCampaign } from '../../lib/campaign'
+import { markBusinessNamePending } from '../../lib/onboardingTour'
 import api from '../../services/api'
 import { saveAuthState } from './authPersistence'
 
@@ -26,8 +27,11 @@ export const verifyCode = createAsyncThunk(
     }
     api.setToken(response.data.token)
     saveAuthState(response.data.user, response.data.tenant)
-    if (response.data.new_tenant) {
+    if (response.data.newTenant) {
       trackEvent('Completed Signup', campaignEventProperties())
+      // Signup could only name it after the email; the admin asks for the
+      // real name before anything else (BusinessNameDialog).
+      markBusinessNamePending(response.data.tenant?.id)
     }
     return { user: response.data.user, tenant: response.data.tenant }
   }
