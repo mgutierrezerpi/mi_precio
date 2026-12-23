@@ -149,7 +149,7 @@ interface Item {
 
 | Path | Screen | Description |
 |------|--------|-------------|
-| `/` | HomeScreen | Landing page |
+| `/` | HomeScreen | Landing page. Its examples are iframes of `/template-preview/:variant` (real list renderers with sample data); `cafe-aurora` is the hero's |
 | `/menu` | MenuScreen | Public menu view |
 | `/login` | LoginScreen | Admin login |
 | `/planes` | ChoosePlanScreen | Blocking plan selection for new signups (see below) |

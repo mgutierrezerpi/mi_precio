@@ -14,9 +14,13 @@ import { useTheme } from '../../hooks/useTheme'
 import { localeForHostname } from '../../lib/domainLocale'
 
 type OpenAuth = () => void
+/** Which signup button was pressed, so Umami can tell them apart. */
+type SignupPlace = 'nav' | 'hero' | 'pricing' | 'final'
+type OpenSignup = (place: SignupPlace) => void
 
+const isEnglishHost = () => localeForHostname() === 'en'
 const landingText = (spanish: string, english: string) =>
-  localeForHostname() === 'en' ? english : spanish
+  isEnglishHost() ? english : spanish
 
 /* ── Inline icons (lucide-style) ──────────────────────────────── */
 type IcoProps = { className?: string; size?: number }
@@ -182,7 +186,7 @@ const steps = () => [
 ]
 
 // Plan content is shared with the in-app billing cards (see lib/plans).
-const planCta = () => landingText('Probar 14 días gratis', 'Start 14-day free trial')
+const planCta = () => landingText('Armá tu lista gratis', 'Start 14-day free trial')
 
 const faqs = () => [
   [
@@ -231,8 +235,8 @@ export function HomeScreen() {
     setAuthOpen(true)
   }
   const openLogin: OpenAuth = () => showAuth('login')
-  const openSignup: OpenAuth = () => {
-    trackEvent('Clicked Signup CTA', campaignEventProperties())
+  const openSignup: OpenSignup = (place) => {
+    trackEvent('Clicked Signup CTA', { ...campaignEventProperties(), place })
     showAuth('signup')
   }
 
@@ -249,6 +253,8 @@ export function HomeScreen() {
     }
   }, [domainLocale])
 
+  useSectionViews()
+
   // Already-logged-in users hitting /login (e.g. from the static landing's
   // "Iniciar sesión" link, which can't know the session) go straight to the panel.
   if (isAuthenticated && location.pathname === '/login') {
@@ -259,16 +265,16 @@ export function HomeScreen() {
     <main className="dash landing-page min-h-screen overflow-x-clip bg-white font-sans text-slate-900">
       <Navbar
         onAuth={openLogin}
-        onSignup={openSignup}
+        onSignup={() => openSignup('nav')}
         isAuthenticated={isAuthenticated}
       />
-      <Hero onAuth={openSignup} />
+      <Hero onAuth={() => openSignup('hero')} />
       <Features />
       <HowItWorks />
       <ProductPreview />
-      <Pricing onAuth={openSignup} />
+      <Pricing onAuth={() => openSignup('pricing')} />
       <Faq />
-      <FinalCta onAuth={openSignup} />
+      <FinalCta onAuth={() => openSignup('final')} />
       <Footer />
       <BackToTop />
       <AuthModal
@@ -281,6 +287,37 @@ export function HomeScreen() {
       />
     </main>
   )
+}
+
+/** Sections whose arrival we count, to see how far visitors read. */
+const TRACKED_SECTIONS = ['funciones', 'precios', 'faq'] as const
+
+/** Sends «Viewed Landing Section» once per section the visitor scrolls to. */
+function useSectionViews() {
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return
+    const seen = new Set<string>()
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const section = entry.target.id
+          if (!entry.isIntersecting || seen.has(section)) continue
+          seen.add(section)
+          io.unobserve(entry.target)
+          trackEvent('Viewed Landing Section', {
+            ...campaignEventProperties(),
+            section,
+          })
+        }
+      },
+      { threshold: 0.25 }
+    )
+    for (const id of TRACKED_SECTIONS) {
+      const element = document.getElementById(id)
+      if (element) io.observe(element)
+    }
+    return () => io.disconnect()
+  }, [])
 }
 
 /** Floating button that scrolls back to the top once the user has scrolled down. */
@@ -476,7 +513,7 @@ function Navbar({
                 onClick={onSignup}
                 className="landing-primary-action cursor-pointer whitespace-nowrap rounded-[10px] bg-gradient-to-br from-[#7C3AED] to-[#A855F7] px-[18px] py-2.5 text-sm font-semibold text-white hover:brightness-105"
               >
-                {landingText('Probar 14 días gratis', 'Start 14-day free trial')}
+                {planCta()}
               </button>
             )}
           </div>
@@ -588,7 +625,7 @@ function Navbar({
                     }}
                     className="flex-1 whitespace-nowrap rounded-xl bg-gradient-to-br from-[#7C3AED] to-[#A855F7] px-3 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_-8px_rgba(124,58,237,0.6)] hover:brightness-105"
                   >
-                    {landingText('Probar 14 días gratis', 'Start 14-day free trial')}
+                    {planCta()}
                   </button>
                 )}
               </div>
@@ -609,19 +646,28 @@ function Hero({ onAuth }: { onAuth: OpenAuth }) {
       <div className="mx-auto grid max-w-[1200px] items-center gap-16 lg:grid-cols-[560px_1fr]">
         <div className="flex flex-col gap-6">
           <h1 className="text-5xl font-extrabold leading-[1.05] tracking-tight text-white md:text-[58px]">
-            {landingText('Tu catálogo online, listo para compartir.', 'Your online catalog, ready to share.')}
+            {landingText('Tu lista de precios en un link.', 'Your price list in one link.')}
           </h1>
-          <p className="max-w-xl text-lg leading-relaxed text-[#DDD6FE]">
-            {landingText('Cargá tus productos, armá tu lista de precios y compartila con un link o un código QR. Sin planillas, sin PDFs desactualizados, sin complicarte.', 'Add products, build your price list, and share it with a link or QR code. No spreadsheets, outdated PDFs, or extra work.')}
+          <p className="max-w-xl text-pretty text-lg leading-relaxed text-[#DDD6FE]">
+            {landingText('Cambiás un precio y lo ven todos al instante. Tus clientes abren el link o el QR, eligen y te mandan el pedido por WhatsApp con el total.', 'Change a price and everyone sees it instantly. Customers open the link or QR code, pick what they want, and send you the order on WhatsApp with the total.')}
           </p>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col items-start gap-3">
             <button
               type="button"
               onClick={onAuth}
-              className="landing-primary-action rounded-xl bg-white px-[22px] py-3.5 text-[15px] font-semibold text-slate-950 shadow-[0_10px_24px_-6px_rgba(124,58,237,0.4)] hover:bg-violet-50"
+              className="landing-primary-action flex items-center gap-2 rounded-xl bg-white px-[22px] py-3.5 text-[15px] font-semibold text-slate-950 shadow-[0_10px_24px_-6px_rgba(124,58,237,0.4)] hover:bg-violet-50"
             >
-              {landingText('Probá 14 días gratis', 'Start 14-day free trial')}
+              {planCta()} <ArrowRight size={18} />
             </button>
+            {/* The trial asks for no card: signup starts a 14-day Pro trial. */}
+            <p className="text-sm font-medium text-[#DDD6FE]">
+              {landingText('14 días gratis · Sin tarjeta · Hecho en Uruguay', '14 days free · No credit card')}
+            </p>
+            {!isEnglishHost() && (
+              <p className="text-sm text-[#DDD6FE]/80">
+                Después, desde {PLANS[0].price} por mes.
+              </p>
+            )}
           </div>
         </div>
         <HeroMockup />
@@ -631,6 +677,20 @@ function Hero({ onAuth }: { onAuth: OpenAuth }) {
 }
 
 function HeroMockup() {
+  // Spanish: Café Aurora on a phone, the page a shop's customer gets.
+  if (!isEnglishHost())
+    return (
+      <div className="flex flex-col items-center gap-4">
+        <PhoneMockup
+          src="/template-preview/cafe-aurora"
+          title="Lista de precios de ejemplo de Café Aurora"
+          statusBar="#FFFFFF"
+        />
+        <p className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold text-white">
+          <QrCode size={16} /> miprecio.app/p/cafe-aurora · café de ejemplo
+        </p>
+      </div>
+    )
   return (
     <div className="relative mx-auto w-full max-w-[580px]">
       <MiniListPreview
@@ -859,17 +919,34 @@ function ProductPreview() {
   )
 }
 
-function PhoneMockup() {
+function PhoneMockup({
+  src = '/template-preview/obsidian',
+  title = landingText('Vista móvil de una lista de precios', 'Mobile price-list preview'),
+  statusBar,
+}: {
+  src?: string
+  title?: string
+  /** Colour of a strip that keeps the page clear of the camera notch. */
+  statusBar?: string
+}) {
   return (
     <div className="relative mx-auto w-[min(100%,340px)]">
       <div className="absolute -inset-5 -z-10 rounded-full bg-[#6C43E8]/20 blur-3xl" />
       <div className="overflow-hidden rounded-[38px] border-[7px] border-[#100922] bg-[#100922] p-1.5 shadow-[0_32px_70px_-24px_rgba(0,0,0,0.8)] ring-1 ring-[#6C43E8]/60">
         <div className="relative h-[560px] overflow-hidden rounded-[28px] bg-[#f8f7ff]">
           <iframe
-            title={landingText('Vista móvil de una lista de precios', 'Mobile price-list preview')}
-            src="/template-preview/obsidian"
-            className="pointer-events-none h-full w-full border-0"
+            title={title}
+            src={src}
+            // With a status bar the page is laid out 25% wider and scaled back,
+            // so it wraps like a real 390px phone and not like a 314px one.
+            className={`pointer-events-none border-0 ${statusBar ? 'absolute left-0 top-9 h-[calc((100%-2.25rem)*1.25)] w-[125%] max-w-none origin-top-left scale-[0.8]' : 'h-full w-full'}`}
           />
+          {statusBar && (
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-9"
+              style={{ background: statusBar }}
+            />
+          )}
           <div className="pointer-events-none absolute left-1/2 top-2 h-5 w-24 -translate-x-1/2 rounded-full bg-[#100922]" />
         </div>
       </div>
@@ -910,7 +987,7 @@ function Pricing({ onAuth }: { onAuth: OpenAuth }) {
         <SectionHead
           eyebrow={landingText('Precios', 'Pricing')}
           title={landingText('Planes simples para vender mejor.', 'Simple plans to help you sell better.')}
-          subtitle={landingText('Probá MiPrecio 14 días gratis antes de pagar.', 'Try PricePanel free for 14 days before you pay.')}
+          subtitle={landingText('Probá MiPrecio 14 días gratis, sin tarjeta, antes de elegir un plan.', 'Try PricePanel free for 14 days, no credit card, before you pick a plan.')}
         />
         <Reveal className="grid items-stretch gap-6 lg:grid-cols-3">
           {PLANS.map((plan) => {
@@ -981,7 +1058,7 @@ function Pricing({ onAuth }: { onAuth: OpenAuth }) {
                 <button
                   type="button"
                   onClick={onAuth}
-                  className={`mt-auto flex h-12 items-center justify-center rounded-xl text-[0.88rem] font-bold ${dark ? 'bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] text-white hover:brightness-110' : 'border border-[#0F172A] bg-white text-[#0F172A] hover:bg-[#0F172A] hover:text-white'}`}
+                  className={`mt-auto flex h-12 items-center justify-center rounded-xl text-[0.88rem] font-bold ${dark ? 'landing-primary-action text-white' : 'border border-[#0F172A] bg-white text-[#0F172A] hover:bg-[#0F172A] hover:text-white'}`}
                 >
                   {planCta()}
                 </button>
@@ -1044,10 +1121,10 @@ function FinalCta({ onAuth }: { onAuth: OpenAuth }) {
     <section className="bg-[#EDE9FE] px-5 py-20 md:px-8">
       <Reveal className="landing-final-cta mx-auto flex max-w-[1100px] flex-col items-center gap-5 rounded-[32px] bg-gradient-to-br from-[#7C3AED] to-[#A855F7] px-8 py-16 text-center shadow-[0_32px_80px_-20px_rgba(124,58,237,0.5)] md:px-20">
         <h2 className="text-4xl font-black leading-tight tracking-tight text-white md:text-[46px]">
-          {landingText('Tu lista de precios, lista en 5 minutos.', 'Your price list, ready in 5 minutes.')}
+          {landingText('Tu lista de precios, lista en minutos.', 'Your price list, ready in minutes.')}
         </h2>
-        <p className="max-w-2xl text-[17px] font-medium text-[#E0E7FF]">
-          {landingText('Probá MiPrecio 14 días gratis y empezá a compartir tu catálogo con un link o un QR.', 'Try PricePanel free for 14 days and start sharing your catalog with a link or QR code.')}
+        <p className="max-w-2xl text-balance text-[17px] font-medium text-[#E0E7FF]">
+          {landingText('14 días gratis, sin tarjeta. Cargá tus productos y compartí tu lista con un link o un QR.', '14 days free, no credit card. Add your products and share your list with a link or QR code.')}
         </p>
         <div className="mt-3 flex flex-wrap justify-center gap-3.5">
           <button
@@ -1055,7 +1132,7 @@ function FinalCta({ onAuth }: { onAuth: OpenAuth }) {
             onClick={onAuth}
             className="landing-final-primary flex h-[52px] items-center gap-2 rounded-[14px] bg-white px-7 text-[15px] font-bold text-[#7C3AED] hover:bg-violet-50"
           >
-            {landingText('Probar 14 días gratis', 'Start 14-day free trial')} <ArrowRight size={18} />
+            {planCta()} <ArrowRight size={18} />
           </button>
         </div>
       </Reveal>
